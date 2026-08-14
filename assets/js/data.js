@@ -250,3 +250,37 @@ const BAR_ITEMS = [
   { k:'bar.p7', ico:'tub' },
   { k:'bar.p8', ico:'smoothie' }
 ];
+
+/* --------------------------------------------------------------------------
+   GUSTI IN EVIDENZA — le quattro card grandi sotto l'hero.
+   Metti qui gli `id` dei gusti presi da FLAVOURS. Il colore della card si
+   ricava da solo dal colore del gusto.
+   -------------------------------------------------------------------------- */
+const FEATURED = ['pistacchio', 'fragola', 'fondente', 'limone'];
+
+/* I PIÙ RICHIESTI — la fila di card piccole. Anche qui, `id` da FLAVOURS. */
+const SELLERS = ['crema-miki', 'stracciatella', 'nocciola', 'basilico', 'amarena'];
+
+/* I quattro passaggi della sezione "Componi la tua coppa" (testi in i18n.js) */
+const BUILD_STEPS = [
+  { k: 'build.s1', ico: 'cone' },
+  { k: 'build.s2', ico: 'tub' },
+  { k: 'build.s3', ico: 'sundae' },
+  { k: 'build.s4', ico: 'smoothie' }
+];
+
+/* --------------------------------------------------------------------------
+   RECENSIONI
+   ⚠️  I tre testi qui sotto sono SEGNAPOSTO, non recensioni vere.
+   Prima di pubblicare, apri la pagina Google della gelateria, copia tre
+   recensioni reali e incolla testo e nome al posto di `null`.
+   Esempio:
+     { t: 'Il pistacchio migliore della riviera.', a: 'Giulia P.', stars: 5 },
+   Se lasci `null`, il sito mostra il testo di istruzioni: serve a ricordarti
+   che vanno sostituite, e va tolto prima di andare online.
+   -------------------------------------------------------------------------- */
+const REVIEWS = [
+  { t: null, a: null, stars: 5 },
+  { t: null, a: null, stars: 5 },
+  { t: null, a: null, stars: 4 }
+];

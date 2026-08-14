@@ -79,9 +79,13 @@
 
     /* Contenuti generati */
     renderMarquee();
+    renderFeatured();
+    renderSteps();
+    renderSellers();
     renderFilters();
     renderFlavours();
     renderBar();
+    renderReviews();
     renderHours();
     renderCart();
     updateStatus();
@@ -193,6 +197,14 @@
 
     $('#pillDel').setAttribute('data-open', del.open ? '1' : '0');
     $('#pillDelText').textContent = del.open ? t('status.delivery_open') : t('status.delivery_closed');
+
+    var p2 = $('#pillShop2');
+    if (p2) {
+      p2.setAttribute('data-open', shop.open ? '1' : '0');
+      $('#pillShop2Text').textContent = shop.open ? t('status.open') : t('status.closed');
+    }
+    var ps = $('#phoneStatus');
+    if (ps) ps.textContent = del.open ? t('status.delivery_open') : t('status.delivery_closed');
   }
 
   function renderHours() {
@@ -217,6 +229,10 @@
   }
 
   /* ------------------------------------------------------------- Gusti */
+  function flavourById(id) {
+    return FLAVOURS.filter(function (f) { return f.id === id; })[0];
+  }
+
   var activeFilter = 'all';
 
   var FILTERS = [
@@ -272,6 +288,88 @@
     }).join('');
 
     observeReveals(grid);
+  }
+
+  /* Le quattro card grandi. La tinta della card si ricava dal colore del gusto. */
+  function renderFeatured() {
+    var box = $('#featuredGrid');
+    if (!box) return;
+    box.innerHTML = FEATURED.map(function (id, i) {
+      var f = flavourById(id);
+      if (!f) return '';
+      var inCart = (cart.flavours[f.id] || 0) > 0;
+      return '<article class="feat" data-reveal style="--rd:' + i * 80 + 'ms;--c:' + f.c +
+             ';--tint:color-mix(in srgb, ' + f.c + ' 38%, #fffdf8)">' +
+        '<h3>' + f.n + '</h3>' +
+        '<p class="sub">' + (f.d[lang] || f.d.it) + '</p>' +
+        '<span class="feat-scoop" aria-hidden="true"></span>' +
+        '<button class="feat-add" type="button" data-add="' + f.id + '" aria-pressed="' + (inCart ? 'true' : 'false') + '" ' +
+          'aria-label="' + t(inCart ? 'gusti.added' : 'gusti.add') + ' — ' + f.n + '">' +
+          '<svg aria-hidden="true"><use href="#' + (inCart ? 'i-check' : 'i-plus') + '"></use></svg>' +
+        '</button>' +
+      '</article>';
+    }).join('');
+    observeReveals(box);
+  }
+
+  /* I quattro passaggi della sezione "Componi la tua coppa" */
+  function renderSteps() {
+    var box = $('#stepList');
+    if (!box) return;
+    box.innerHTML = BUILD_STEPS.map(function (st, i) {
+      return '<li class="step" data-reveal style="--rd:' + i * 70 + 'ms">' +
+        '<span class="step-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<span class="step-txt"><strong>' + t(st.k + '.t') + '</strong>' +
+        '<span class="step-d">' + t(st.k + '.d') + '</span></span>' +
+      '</li>';
+    }).join('');
+    observeReveals(box);
+  }
+
+  /* La fila dei più richiesti */
+  function renderSellers() {
+    var box = $('#sellersGrid');
+    if (!box) return;
+    box.innerHTML = SELLERS.map(function (id, i) {
+      var f = flavourById(id);
+      if (!f) return '';
+      var inCart = (cart.flavours[f.id] || 0) > 0;
+      return '<article class="seller" data-reveal style="--rd:' + i * 65 + 'ms">' +
+        '<span class="ball" style="--c:' + f.c + '" aria-hidden="true"></span>' +
+        '<h3>' + f.n + '</h3>' +
+        '<p class="sub">' + (f.d[lang] || f.d.it) + '</p>' +
+        '<button class="add" type="button" data-add="' + f.id + '" aria-pressed="' + (inCart ? 'true' : 'false') + '">' +
+          '<svg aria-hidden="true"><use href="#' + (inCart ? 'i-check' : 'i-plus') + '"></use></svg>' +
+          '<span>' + t(inCart ? 'gusti.added' : 'gusti.add') + '</span>' +
+        '</button>' +
+      '</article>';
+    }).join('');
+    observeReveals(box);
+  }
+
+  /* Recensioni. Finché in data.js il testo è `null`, mostra il promemoria
+     di sostituirle con recensioni vere: serve a non pubblicarle per sbaglio. */
+  function renderReviews() {
+    var box = $('#reviewsRail');
+    if (!box) return;
+    box.innerHTML = REVIEWS.map(function (r, i) {
+      var empty = !r.t;
+      var text = empty ? t('rev.placeholder') : r.t;
+      var who = r.a || t('rev.author');
+      var n = Math.max(0, Math.min(5, r.stars || 5));
+      var stars = [0,1,2,3,4].map(function (k) {
+        return '<svg class="' + (k < n ? '' : 'off') + '" aria-hidden="true"><use href="#i-star"></use></svg>';
+      }).join('');
+      return '<article class="review' + (empty ? ' is-placeholder' : '') + '" data-reveal style="--rd:' + i * 90 + 'ms">' +
+        '<svg class="quote" aria-hidden="true"><use href="#i-quote"></use></svg>' +
+        '<span class="stars">' + stars + '</span>' +
+        '<span class="visually-hidden">' + n + '/5</span>' +
+        '<p>' + text + '</p>' +
+        '<footer><span class="av" aria-hidden="true">' + who.trim().charAt(0).toUpperCase() + '</span>' +
+        '<span class="who">' + who + '</span></footer>' +
+      '</article>';
+    }).join('');
+    observeReveals(box);
   }
 
   function renderMarquee() {
@@ -392,9 +490,12 @@
   function syncAddButtons() {
     $$('[data-add]').forEach(function (b) {
       var on = (cart.flavours[b.dataset.add] || 0) > 0;
+      var f = flavourById(b.dataset.add);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.querySelector('use').setAttribute('href', on ? '#i-check' : '#i-plus');
-      b.querySelector('span').textContent = t(on ? 'gusti.added' : 'gusti.add');
+      var label = b.querySelector('span');
+      if (label) label.textContent = t(on ? 'gusti.added' : 'gusti.add');
+      else if (f) b.setAttribute('aria-label', t(on ? 'gusti.added' : 'gusti.add') + ' — ' + f.n);
     });
   }
 
@@ -560,24 +661,48 @@
     $('#year').textContent = new Date().getFullYear();
     /* 3,7 su 5 -> 4 stelle piene e una spenta. Icone SVG, non caratteri. */
     var full = Math.round(CONFIG.rating);
-    $('#heroStars').innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+    $('#ratingStars').innerHTML = [0, 1, 2, 3, 4].map(function (i) {
       return '<svg class="' + (i < full ? '' : 'off') + '" aria-hidden="true"><use href="#i-star"></use></svg>';
     }).join('');
-    $('#heroStars').setAttribute('aria-hidden', 'true');
-    $('#heroRating').textContent = String(CONFIG.rating).replace('.', lang === 'en' ? '.' : ',');
+    $('#ratingBig').textContent = String(CONFIG.rating).replace('.', lang === 'en' ? '.' : ',');
+    if (CONFIG.mapsUrl) $('#googleLink').href = CONFIG.mapsUrl;
 
     /* Link WhatsApp generali */
     var wa = waLink('');
     $('#waFab').href = wa;
-    $('#waContact').href = wa;
+    $('#waFooter').href = wa;
+
+    /* Social: compaiono solo se compilati in data.js */
+    var soc = '';
+    if (CONFIG.instagram) soc += '<a href="' + CONFIG.instagram + '" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"></use></svg></a>';
+    if (CONFIG.facebook)  soc += '<a href="' + CONFIG.facebook  + '" target="_blank" rel="noopener" aria-label="Facebook"><svg aria-hidden="true"><use href="#i-facebook"></use></svg></a>';
+    $('#socials').innerHTML = soc;
 
     buildSprinkles();
     observeReveals(document);
 
-    /* Cono: le palline cadono appena la scena è pronta */
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { $('#coneSvg').classList.add('is-in'); });
-    });
+    /* Il cono si monta quando la sezione "Componi" entra in vista */
+    var cone = $('#coneSvg');
+    if (cone) {
+      if (REDUCED || !('IntersectionObserver' in window)) cone.classList.add('is-in');
+      else {
+        var co = new IntersectionObserver(function (en) {
+          if (en[0].isIntersecting) { cone.classList.add('is-in'); co.disconnect(); }
+        }, { threshold: .3 });
+        co.observe(cone);
+      }
+    }
+
+    /* Frecce del carosello recensioni (solo su schermi stretti) */
+    var rail = $('#reviewsRail');
+    function railStep(dir) {
+      var card = rail.querySelector('.review');
+      var w = card ? card.getBoundingClientRect().width + 16 : 320;
+      rail.scrollBy({ left: dir * w * (document.documentElement.dir === 'rtl' ? -1 : 1),
+                      behavior: REDUCED ? 'auto' : 'smooth' });
+    }
+    $('#revPrev').addEventListener('click', function () { railStep(-1); });
+    $('#revNext').addEventListener('click', function () { railStep(1); });
 
     /* Header compatto allo scroll + pulsante torna su */
     var header = $('#header'), toTop = $('#toTop'), ticking = false;
@@ -609,7 +734,7 @@
           });
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
-      ['gusti', 'locale', 'bar', 'orari', 'contatti'].forEach(function (id) {
+      ['gusti', 'componi', 'bar', 'locale', 'orari', 'contatti'].forEach(function (id) {
         var s = document.getElementById(id); if (s) spy.observe(s);
       });
     }
@@ -623,7 +748,7 @@
       document.body.style.overflow = open ? 'hidden' : '';
     }
     burger.addEventListener('click', function () { toggleMobile(mnav.hidden); });
-    mnav.addEventListener('click', function (e) { if (e.target.closest('a')) toggleMobile(false); });
+    mnav.addEventListener('click', function (e) { if (e.target.closest('a, button')) toggleMobile(false); });
 
     /* Filtri */
     $('#filters').addEventListener('click', function (e) {
@@ -636,11 +761,12 @@
       renderFlavours();
     });
 
-    /* Aggiungi/togli un gusto dalla vetrina */
-    $('#grid').addEventListener('click', function (e) {
+    /* Aggiungi/togli un gusto: delegato al documento perché i bottoni
+       compaiono in tre griglie diverse, tutte rigenerate al cambio lingua. */
+    document.addEventListener('click', function (e) {
       var b = e.target.closest('[data-add]');
       if (!b) return;
-      var f = FLAVOURS.filter(function (x) { return x.id === b.dataset.add; })[0];
+      var f = flavourById(b.dataset.add);
       if (!f) return;
       var on = (cart.flavours[f.id] || 0) > 0;
       if (on) { delete cart.flavours[f.id]; saveCart(); toast(t('toast.removed', { n: f.n })); }

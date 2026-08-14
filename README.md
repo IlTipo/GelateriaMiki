@@ -8,7 +8,7 @@ da installare: si copiano i file su un hosting e il sito è online.
 
 👉 **Per aggiornare gusti, orari e testi leggi [CONTENUTI.md](CONTENUTI.md).**
 Quel file è scritto per chi gestisce il locale, non per sviluppatori, e contiene
-anche le **tre cose da sistemare prima di pubblicare**.
+anche le **quattro cose da sistemare prima di pubblicare**.
 
 ---
 
@@ -30,6 +30,15 @@ anche le **tre cose da sistemare prima di pubblicare**.
 - **Accessibile** — navigabile da tastiera, focus sempre visibile, contrasti
   AA, etichette per screen reader, e `prefers-reduced-motion` che spegne
   tutto il movimento mostrando subito lo stato finale.
+
+## Le sezioni della home
+
+Hero · gusti in evidenza (4 card colorate) · componi la tua coppa (4 passaggi) ·
+i più richiesti · vetrina completa con filtri · il bar · il locale · recensioni ·
+orari · trova il negozio · banda ordine WhatsApp · footer.
+
+Il colore di ogni card si ricava dal colore del gusto: si cambia un gusto in
+`data.js` e la card si ritinge da sola.
 
 ## Struttura
 
@@ -84,6 +93,11 @@ i bordi che colano, il timbro sulle foto — nasce dal bordo a dodici lobi del l
 **Il logo è stato ripulito.** L'originale era uno screenshot su fondo grigio: è
 stato ritagliato in cerchio, reso trasparente e salvato in PNG e WebP a più misure.
 
+**Nessuna recensione inventata.** La sezione "Dicono di noi" esiste come
+componente, ma i tre riquadri contengono un promemoria a incollare recensioni
+vere. Scrivere finte testimonianze per un locale reale non è una scelta di
+design: è materiale falso pubblicato a nome di clienti che non esistono.
+
 **Niente `aggregateRating` nei dati strutturati.** Il 3,7 su 429 recensioni è di
 Google: ripubblicarlo come voto proprio nello schema viola le linee guida di
 Google sui rich result. Sul sito è mostrato con l'attribuzione esplicita
@@ -92,7 +106,7 @@ Google sui rich result. Sul sito è mostrato con l'attribuzione esplicita
 ## Compatibilità
 
 Chrome, Safari, Firefox ed Edge aggiornati, su desktop e mobile. Usa
-`inset-inline`, `clamp()`, `:focus-visible`, `text-wrap: balance` e `100svh`:
+`inset-inline`, `clamp()`, `:focus-visible`, `text-wrap: balance` e `color-mix()`:
 tutto supportato dal 2023 in poi. Su browser più vecchi il sito resta leggibile
 e usabile, perde qualche rifinitura.
 
@@ -100,6 +114,7 @@ e usabile, perde qualche rifinitura.
 
 - [ ] Verificare che il numero WhatsApp sia registrato su WhatsApp Business
 - [ ] Confermare l'orario del giovedì
+- [ ] Sostituire le tre recensioni segnaposto con recensioni vere da Google
 - [ ] Sostituire l'elenco gusti con la vetrina reale
 - [ ] Inserire partita IVA e dati fiscali nel footer
 - [ ] Aggiungere foto e video del locale

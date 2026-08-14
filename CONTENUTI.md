@@ -14,7 +14,7 @@ e parentesi devono restare dove sono.
 
 ---
 
-## ⚠️ Tre cose da sistemare prima di pubblicare
+## ⚠️ Quattro cose da sistemare prima di pubblicare
 
 ### 1. Il numero WhatsApp
 
@@ -48,7 +48,28 @@ l'una di notte è `HM(25, 0)`, le 2 di notte `HM(26, 0)`.
 Va corretto anche il blocco `openingHoursSpecification` in `index.html`
 (è quello che legge Google).
 
-### 3. I gusti sono un elenco realistico, non il vostro
+### 3. Le recensioni sono segnaposto
+
+La sezione "Dicono di noi" mostra tre riquadri con scritto *"Incolla qui una
+recensione vera dei tuoi clienti"*. È voluto: **non ho inventato recensioni**,
+perché pubblicare finte recensioni su un locale vero è scorretto e vietato.
+
+Prima di andare online: apri la pagina Google della gelateria, copia tre
+recensioni reali e mettile in `assets/js/data.js`, in fondo al file:
+
+```js
+const REVIEWS = [
+  { t: 'Il pistacchio migliore della riviera.', a: 'Giulia P.', stars: 5 },
+  { t: null, a: null, stars: 5 },
+  { t: null, a: null, stars: 4 }
+];
+```
+
+`t` è il testo, `a` il nome di chi l'ha scritta, `stars` il numero di stelle.
+Il voto 3,7 su 429 accanto al titolo invece è quello vero e si aggiorna in
+`CONFIG` (`rating` e `reviews`).
+
+### 4. I gusti sono un elenco realistico, non il vostro
 
 Avete scelto "niente prezzi, solo i gusti", quindi ho scritto 29 gusti tipici di
 una gelateria ligure. **Non sono la vostra vetrina reale.** Vanno confrontati con
@@ -81,6 +102,19 @@ In `assets/js/data.js`, dentro `FLAVOURS`, ogni gusto è un blocco così:
 **Per togliere un gusto**: cancella tutto il blocco, dalla `{` alla `}}`, virgola compresa.
 
 **Per aggiungerne uno**: copia un blocco esistente, incollalo sotto e cambia i valori.
+
+### Quali gusti finiscono in evidenza
+
+In fondo a `data.js` ci sono due elenchi che decidono cosa appare nelle sezioni
+grandi della home. Basta scriverci dentro gli `id` dei gusti:
+
+```js
+const FEATURED = ['pistacchio', 'fragola', 'fondente', 'limone'];   /* le 4 card grandi */
+const SELLERS  = ['crema-miki', 'stracciatella', 'nocciola', 'basilico', 'amarena'];
+```
+
+Per le quattro card grandi conviene scegliere gusti di **colori diversi fra
+loro**: il colore della card si ricava da solo dal colore della pallina.
 
 **Se non sai tradurre in tutte le lingue**: scrivi il testo italiano in tutte e sei.
 Meglio un italiano leggibile che una traduzione sbagliata.
