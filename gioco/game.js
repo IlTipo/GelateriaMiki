@@ -162,7 +162,7 @@ const OPPONENTS = [
     motto: 'Pressano come una libecciata di novembre',
     techChance: 0.68, element: 'fiamma',
     aces: [
-      { name: 'Ariel Fossati',  role: 'PT',  element: 'fiamma', bonus: 8,  tech: ['fornace'] },
+      { name: 'Ariel Fossati',  role: 'PT',  element: 'fiamma', bonus: 5,  tech: ['fornace'] },
       { name: 'Duccio Rapallo', role: 'DIF', element: 'roccia', bonus: 8,  tech: ['ancora'] },
       { name: 'Kira Bolzaneto', role: 'ATT', element: 'fiamma', bonus: 11, tech: ['solare', 'scintilla'] },
     ],
@@ -174,7 +174,7 @@ const OPPONENTS = [
     motto: 'Dicono che giochino da prima che aprisse la gelateria',
     techChance: 0.85, element: 'roccia',
     aces: [
-      { name: 'Orso Pagana',     role: 'PT',  element: 'roccia', bonus: 10, tech: ['panna', 'polare'] },
+      { name: 'Orso Pagana',     role: 'PT',  element: 'roccia', bonus: 6,  tech: ['panna', 'polare'] },
       { name: 'Selva Corniglia', role: 'DIF', element: 'bosco',  bonus: 9,  tech: ['rete', 'ancora'] },
       { name: 'Ettore Vetta',    role: 'CEN', element: 'vento',  bonus: 10, tech: ['spirale', 'mareggiata'] },
       { name: 'Nadia Calvino',   role: 'ATT', element: 'fiamma', bonus: 10, tech: ['solare', 'frana'] },
@@ -200,8 +200,8 @@ const AI_KINDS = { PT: ['parata'], DIF: ['contrasto'], CEN: ['dribbling', 'tiro'
  * l'attacco di una squadra intera si riduce ai due o tre assi scritti a mano.
  * Il tetto di potenza cresce col livello della squadra.
  */
-function aiTech(role, cap) {
-  const list = AI_POOL[pick(AI_KINDS[role])].map((id) => TECH[id]).filter((t) => t.power <= cap);
+function aiTech(role, cap, kind) {
+  const list = AI_POOL[kind || pick(AI_KINDS[role])].map((id) => TECH[id]).filter((t) => t.power <= cap);
   return list.length ? [pick(list).id] : [];
 }
 
@@ -271,7 +271,9 @@ function buildAwayTeam(def) {
     used[role]++;
     const name = pool.shift() || `Riserva ${role}${used[role]}`;
     const el = Object.keys(ELEMENTS)[hash(name) % 4];
-    const tech = Math.random() < def.techChance ? aiTech(role, def.base - 34) : [];
+    const cap = def.base - 34;
+    const tech = role === 'ATT' ? aiTech(role, cap, 'tiro')
+      : Math.random() < def.techChance ? aiTech(role, cap) : [];
     players.push(mkPlayer(name, role, el, def.base, tech));
   });
   players.forEach((p, i) => { p.tp = p.tpMax; p.number = i + 1; });
