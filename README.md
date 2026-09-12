@@ -50,7 +50,17 @@ assets/js/i18n.js        ⭐ tutti i testi nelle 6 lingue
 assets/js/app.js         logica (lingue, ordine, orari, animazioni)
 assets/img/              logo e foto, in più misure e formati
 CONTENUTI.md             guida per il proprietario
+gioco/                   Tempesta Undici, il calcio-RPG del sito (vedi gioco/README.md)
 ```
+
+## Il gioco
+
+In `gioco/` c'è **Tempesta Undici**, un calcio-RPG a turni con tecniche
+speciali, elementi e un torneo in quattro tappe ambientato nel Tigullio. Stessa
+palette del sito, stessa regola: HTML, CSS e JavaScript, niente dipendenze.
+Vive per conto suo su `gioco/index.html` e non è collegato dalla home: per
+metterlo in vetrina basta un link a `gioco/`. I dettagli sono in
+[gioco/README.md](gioco/README.md).
 
 ## Come guardarlo in locale
 

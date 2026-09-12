@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tempesta Undici — il calcio-RPG della Gelateria Miki</title>
+<meta name="description" content="Calcio-RPG a turni con tecniche speciali, elementi e torneo del Tigullio. Gioco fan-made ispirato ai calcio-RPG giapponesi, ambientato a Santa Margherita Ligure.">
+<meta name="theme-color" content="#07222e">
+<meta name="robots" content="noindex">
+
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/logo-miki-sm.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..700&family=Outfit:wght@300..800&display=swap">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Salta al gioco</a>
+
+<header class="topbar">
+  <a class="topbar__home" href="../index.html">
+    <img src="../assets/img/logo-miki-sm.png" alt="" width="34" height="34" loading="lazy">
+    <span>Gelateria Miki</span>
+  </a>
+  <p class="topbar__title">Tempesta&nbsp;Undici</p>
+</header>
+
+<main id="main" class="app">
+
+  <!-- ============================ MENU ============================ -->
+  <section class="screen" id="screen-menu" aria-labelledby="menu-title">
+    <div class="hero">
+      <p class="hero__kicker">Calcio &amp; tecniche speciali</p>
+      <h1 class="hero__title" id="menu-title">Tempesta<span>Undici</span></h1>
+      <p class="hero__sub">
+        Il torneo del Tigullio si gioca a colpi di tecniche speciali. Porta la
+        <strong>Miki Eleven</strong> dal campetto dietro la gelateria fino alla finale sul monte.
+      </p>
+    </div>
+
+    <div class="menu-grid">
+      <div class="card card--ladder">
+        <h2 class="card__title">Torneo del Tigullio</h2>
+        <ol class="ladder" id="ladder"></ol>
+      </div>
+
+      <div class="card card--actions">
+        <h2 class="card__title">Spogliatoio</h2>
+        <dl class="stats-strip" id="career-stats"></dl>
+        <div class="btn-col">
+          <button class="btn btn--primary" id="btn-play" type="button">Gioca la prossima partita</button>
+          <button class="btn" id="btn-squad" type="button">Formazione e tecniche</button>
+          <button class="btn btn--ghost" id="btn-reset" type="button">Azzera la carriera</button>
+        </div>
+      </div>
+    </div>
+
+    <details class="card card--help">
+      <summary><h2 class="card__title">Come si gioca</h2></summary>
+      <div class="help">
+        <p>
+          Ogni azione è un <strong>duello</strong>: chi ha la palla sceglie cosa fare, chi difende sceglie
+          come opporsi. Vince chi totalizza più potenza.
+        </p>
+        <ul>
+          <li><strong>Dribbling</strong> — supera l'avversario e avanzi di una zona. Se perdi, palla persa.</li>
+          <li><strong>Passaggio</strong> — più sicuro del dribbling, ma scegli tu il compagno che riceve.</li>
+          <li><strong>Tiro</strong> — solo dall'area (o da fuori, con un malus). Devi battere il portiere.</li>
+          <li><strong>In difesa</strong> — <em>pressa</em> per rubare palla e ripartire, <em>copri</em> per rischiare meno.</li>
+        </ul>
+        <p>
+          Le <strong>tecniche speciali</strong> costano TP e aggiungono potenza. Ognuna ha un elemento:
+          <span class="chip chip--fiamma">Fiamma</span> batte <span class="chip chip--bosco">Bosco</span>,
+          che batte <span class="chip chip--vento">Vento</span>, che batte <span class="chip chip--roccia">Roccia</span>,
+          che batte di nuovo Fiamma. In vantaggio la tecnica vale di più, in svantaggio molto meno.
+        </p>
+        <p>
+          Su ogni duello compare la <strong>barra del tempismo</strong>: fermala al centro (tasto
+          <kbd>Spazio</kbd> o clic) per il bonus pieno. I tasti numerici scelgono le mosse: ogni opzione porta il suo numero in alto a destra.
+        </p>
+        <p>
+          Vincendo i duelli si carica la <strong>Carica Miki</strong>: al massimo sblocchi la tecnica
+          combinata della squadra, che vale una partita intera.
+        </p>
+      </div>
+    </details>
+
+    <p class="fineprint">
+      Gioco fan-made scritto per il sito della gelateria: personaggi, squadre e tecniche sono inventati
+      e ambientati nel Tigullio. Ispirato ai calcio-RPG giapponesi, senza materiale di terzi.
+    </p>
+  </section>
+
+  <!-- =========================== SQUADRA =========================== -->
+  <section class="screen" id="screen-squad" hidden aria-labelledby="squad-title">
+    <div class="screen__head">
+      <h1 class="screen__title" id="squad-title">Formazione e tecniche</h1>
+      <button class="btn btn--ghost" data-goto="menu" type="button">Torna al menu</button>
+    </div>
+    <p class="squad__points">
+      Punti allenamento disponibili: <strong id="tp-points">0</strong>
+      <span>— si guadagnano vincendo le partite del torneo.</span>
+    </p>
+    <div class="squad" id="squad"></div>
+  </section>
+
+  <!-- =========================== PARTITA =========================== -->
+  <section class="screen" id="screen-match" hidden aria-labelledby="match-title">
+    <h1 class="visually-hidden" id="match-title">Partita in corso</h1>
+
+    <div class="scoreboard">
+      <div class="score-team score-team--home">
+        <span class="score-team__badge" id="sb-home-badge"></span>
+        <span class="score-team__name" id="sb-home-name"></span>
+      </div>
+      <div class="score-core">
+        <p class="score-core__score" id="sb-score" aria-live="off">0 – 0</p>
+        <p class="score-core__clock"><span id="sb-minute">0</span>′ <span class="score-core__half" id="sb-half">1º tempo</span></p>
+      </div>
+      <div class="score-team score-team--away">
+        <span class="score-team__name" id="sb-away-name"></span>
+        <span class="score-team__badge" id="sb-away-badge"></span>
+      </div>
+    </div>
+
+    <div class="gauges">
+      <div class="gauge">
+        <span class="gauge__label">Carica Miki</span>
+        <div class="gauge__track"><i class="gauge__fill" id="gauge-charge" style="--v:0%"></i></div>
+        <span class="gauge__value" id="gauge-charge-val">0%</span>
+      </div>
+      <p class="possession" id="possession-tag"></p>
+    </div>
+
+    <div class="pitch" id="pitch" aria-hidden="true">
+      <div class="pitch__lines"></div>
+      <div class="pitch__tokens" id="tokens"></div>
+      <div class="ball" id="ball"><span></span></div>
+      <p class="zone-tag" id="zone-tag"></p>
+    </div>
+
+    <div class="panel" id="panel">
+      <p class="panel__prompt" id="panel-prompt">…</p>
+      <div class="options" id="options"></div>
+
+      <div class="timing" id="timing" hidden>
+        <p class="timing__label" id="timing-label">Ferma la barra al centro</p>
+        <button class="timing__bar" id="timing-bar" type="button" aria-label="Ferma la barra del tempismo">
+          <i class="timing__good"></i>
+          <i class="timing__perfect"></i>
+          <i class="timing__marker" id="timing-marker" style="--p:0%"></i>
+        </button>
+        <p class="timing__hint">Clic o <kbd>Spazio</kbd></p>
+      </div>
+    </div>
+
+    <div class="log" id="log" role="log" aria-live="polite" aria-label="Cronaca della partita"></div>
+
+    <div class="match-foot">
+      <button class="btn btn--ghost btn--sm" id="btn-forfeit" type="button">Abbandona la partita</button>
+    </div>
+  </section>
+
+  <!-- =========================== RISULTATO =========================== -->
+  <section class="screen" id="screen-result" hidden aria-labelledby="result-title">
+    <div class="result" id="result-card">
+      <p class="result__kicker" id="result-kicker"></p>
+      <h1 class="result__title" id="result-title"></h1>
+      <p class="result__score" id="result-score"></p>
+      <ul class="result__rewards" id="result-rewards"></ul>
+      <div class="btn-col">
+        <button class="btn btn--primary" data-goto="menu" type="button">Continua</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Cut-in delle tecniche speciali -->
+<div class="cutin" id="cutin" hidden aria-hidden="true">
+  <div class="cutin__bolt"></div>
+  <div class="cutin__body">
+    <p class="cutin__player" id="cutin-player"></p>
+    <p class="cutin__name" id="cutin-name"></p>
+    <p class="cutin__element" id="cutin-element"></p>
+  </div>
+</div>
+
+<div class="flash" id="flash" hidden aria-hidden="true"><p id="flash-text"></p></div>
+
+<script src="game.js"></script>
+</body>
+</html>
